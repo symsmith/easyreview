@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 
 import { getFiletypeFromFileName } from "@pierre/diffs";
-import { build, type Plugin } from "esbuild";
+import { build, type Plugin, stop } from "esbuild";
 import { bundledLanguagesInfo } from "shiki/langs";
 
 import type { Step } from "./types.ts";
@@ -45,6 +45,7 @@ export async function bundleViewer(languages: Set<string>): Promise<{ script: st
     logLevel: "error",
     plugins: [onlyUsedGrammars(languages)],
   });
+  await stop();
   const read = (extension: string) => outputFiles.find(({ path }) => path.endsWith(extension))?.text ?? "";
   return { script: read(".js"), style: read(".css") };
 }
