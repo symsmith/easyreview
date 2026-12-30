@@ -67,18 +67,20 @@ aside {
 #link {
   flex: 1;
   min-width: 0;
+  overflow: hidden;
   color: inherit;
   font-weight: 600;
-  overflow-wrap: anywhere;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 #progress {
   flex-shrink: 0;
-  width: 22px;
-  height: 22px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
   background: conic-gradient(var(--added) calc(var(--progress) * 1turn), var(--border) 0);
-  mask: radial-gradient(closest-side, transparent 62%, #000 66%);
+  mask: radial-gradient(closest-side, transparent 56%, #000 62%);
 }
 
 ol,

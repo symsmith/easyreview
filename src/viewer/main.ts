@@ -1,6 +1,7 @@
 import type { PageData } from "../types.ts";
 import { createDiffView } from "./diff-view.ts";
 import { getButton, getElement } from "./dom.ts";
+import { createStepCount } from "./line-count.ts";
 import { locale, messages } from "./messages.ts";
 import { createOpenedSteps } from "./opened-steps.ts";
 import { createStepList } from "./step-list.ts";
@@ -92,9 +93,12 @@ addEventListener("keydown", (event) => {
 });
 
 document.documentElement.lang = locale;
-getElement("link").textContent = title;
+const link = getElement("link");
+link.textContent = title;
+link.title = title;
+link.after(createStepCount(steps.at(-1)!.files, link));
 if (url) {
-  getElement("link").setAttribute("href", url);
+  link.setAttribute("href", url);
 }
 renderSettings();
 show(current);
