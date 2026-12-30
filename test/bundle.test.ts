@@ -5,9 +5,9 @@ import type { FileChange, Step } from "../src/types.ts";
 
 function makeStep(...paths: string[]): Step {
   const files = paths.map((path): FileChange => {
-    return { path, added: 1, removed: 0, binary: false, patch: "", patchWithoutWhitespace: "" };
+    return { path, category: "code", added: 1, removed: 0, binary: false, patch: "", patchWithoutWhitespace: "" };
   });
-  return { kind: "commit", sha: "", title: "", body: "", files };
+  return { kind: "commit", id: "", title: "", body: "", files };
 }
 
 const PYTHON_SCOPE = "source.python";

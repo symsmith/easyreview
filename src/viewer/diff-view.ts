@@ -1,6 +1,7 @@
-import { CodeView, type CodeViewDiffItem, i18n, processFile } from "@pierre/diffs";
+import { CodeView, type CodeViewDiffItem, type FileDiffMetadata, i18n, processFile } from "@pierre/diffs";
 
 import type { Config, FileChange, PageData } from "../types.ts";
+import { createElement } from "./dom.ts";
 import { locale, messages } from "./messages.ts";
 
 const LINE_HEIGHT = 20;
@@ -19,11 +20,22 @@ function setFont(root: HTMLElement, { fontFamily, fontSize, lineHeight = LINE_HE
   }
 }
 
+function createFoldButton(_: unknown, { item }: { item: { collapsed?: boolean } }) {
+  const button = createElement("button", "fold");
+  button.title = messages.toggleFile;
+  button.ariaLabel = messages.toggleFile;
+  button.ariaExpanded = String(!item.collapsed);
+  return button;
+}
+
 export type DiffSettings = { split: boolean; ignoreWhitespace: boolean };
 
 /** The scrollable diff of one step. Only the lines on screen are in the page */
 export function createDiffView(root: HTMLElement, { steps, blobs, config }: PageData) {
-  const cache = new Map<string, CodeViewDiffItem[]>();
+  const cache = new Map<string, FileDiffMetadata | undefined>();
+  /** The choices of the reader, by step and path */
+  const folded = new Map<string, boolean>();
+  let version = 0;
   let current = { step: 0, ignoreWhitespace: false };
 
   i18n.set({ locale, messages: { unmodifiedLines: messages.unmodifiedLines } });
@@ -40,6 +52,8 @@ export function createDiffView(root: HTMLElement, { steps, blobs, config }: Page
       stickyHeaders: true,
       itemMetrics: { lineHeight: config.lineHeight ?? LINE_HEIGHT },
       layout: { paddingTop: 0, paddingBottom: 40, gap: 12 },
+      unsafeCSS: "[data-diffs-header] { cursor: pointer; }",
+      renderHeaderPrefix: createFoldButton,
     };
   }
 
@@ -59,32 +73,68 @@ export function createDiffView(root: HTMLElement, { steps, blobs, config }: Page
         };
   }
 
-  function getItems() {
-    const key = getItemId("");
-    const cached = cache.get(key);
-    if (cached) {
-      return cached;
-    }
-    const items = steps[current.step]!.files.flatMap((file) => {
+  function getFileDiff(file: FileChange, id: string) {
+    if (!cache.has(id)) {
       const patch = current.ignoreWhitespace ? file.patchWithoutWhitespace : file.patch;
-      const id = getItemId(file.path);
-      const fileDiff =
-        patch && !file.binary ? processFile(patch, { isGitDiff: true, cacheKey: id, ...getSides(file) }) : undefined;
-      return fileDiff ? [{ id, type: "diff" as const, fileDiff }] : [];
-    });
-    cache.set(key, items);
-    return items;
+      const hasDiff = patch !== "" && !file.binary;
+      cache.set(id, hasDiff ? processFile(patch, { isGitDiff: true, cacheKey: id, ...getSides(file) }) : undefined);
+    }
+    return cache.get(id);
+  }
+
+  /** What is not code starts folded */
+  function isFolded({ path, category }: FileChange) {
+    return folded.get(`${current.step}:${path}`) ?? category !== "code";
+  }
+
+  function getItem(file: FileChange): CodeViewDiffItem | undefined {
+    const id = getItemId(file.path);
+    const fileDiff = getFileDiff(file, id);
+    return fileDiff && { id, type: "diff", fileDiff, collapsed: isFolded(file), version };
+  }
+
+  function getFiles() {
+    return steps[current.step]!.files;
+  }
+
+  function setFolded(file: FileChange, isNowFolded: boolean) {
+    folded.set(`${current.step}:${file.path}`, isNowFolded);
+    version += 1;
+    const item = getItem(file);
+    if (!item) {
+      return;
+    }
+    const startsAbove = (view.getTopForItem(item.id) ?? 0) < root.scrollTop;
+    view.updateItem(item);
+    if (isNowFolded && startsAbove) {
+      view.scrollTo({ type: "item", id: item.id, align: "start" });
+    }
+    view.render(true);
   }
 
   const view = new CodeView(getOptions(false));
   view.setup(root);
+  // The whole header folds the file, with its button for the keyboard. The header is in a shadow root
+  root.addEventListener("click", (event) => {
+    const path = event.composedPath();
+    const isHeader = path.some((node) => node instanceof Element && node.matches("[data-diffs-header], .fold"));
+    const rendered = isHeader && view.getRenderedItems().find(({ element }) => path.includes(element));
+    const file = rendered && getFiles().find((candidate) => getItemId(candidate.path) === rendered.id);
+    if (file) {
+      setFolded(file, !isFolded(file));
+    }
+  });
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => view.onThemeChange());
 
   return {
     show(step: number, { split, ignoreWhitespace }: DiffSettings) {
       current = { step, ignoreWhitespace };
       view.setOptions(getOptions(split));
-      view.setItems(getItems());
+      view.setItems(
+        getFiles()
+          .map(getItem)
+          .filter((item) => item !== undefined),
+      );
       view.scrollTo({ type: "position", position: 0 });
       view.render(true);
     },
@@ -92,9 +142,12 @@ export function createDiffView(root: HTMLElement, { steps, blobs, config }: Page
       view.setOptions(getOptions(split));
       view.render(true);
     },
-    scrollToFile(path: string) {
+    /** Unfolds the file and goes to it */
+    openFile(path: string) {
+      const file = getFiles().find((candidate) => candidate.path === path);
       const id = getItemId(path);
-      if (view.getItem(id)) {
+      if (file && view.getItem(id)) {
+        setFolded(file, false);
         view.scrollTo({ type: "item", id, align: "start" });
       }
     },

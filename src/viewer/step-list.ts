@@ -1,72 +1,56 @@
 import type { FileChange, Step } from "../types.ts";
+import { createElement } from "./dom.ts";
+import { createFileCount, createStepCount } from "./line-count.ts";
 import { messages } from "./messages.ts";
-
-function createElement<Tag extends keyof HTMLElementTagNameMap>(tag: Tag, className = "", text = "") {
-  const element = document.createElement(tag);
-  element.className = className;
-  element.textContent = text;
-  return element;
-}
-
-function createCount(files: FileChange[]) {
-  const count = createElement("span", "count");
-  if (files.length > 0 && files.every(({ binary }) => binary)) {
-    count.textContent = messages.binary;
-    return count;
-  }
-  const added = files.reduce((total, file) => total + file.added, 0);
-  const removed = files.reduce((total, file) => total + file.removed, 0);
-  count.append(createElement("span", "added", `+${added}`), " ", createElement("span", "removed", `−${removed}`));
-  return count;
-}
-
-function createButton(className: string, parts: Node[], onClick: () => void) {
-  const button = createElement("button", className);
-  button.append(...parts);
-  button.addEventListener("click", onClick);
-  return button;
-}
 
 type StepList = {
   steps: Step[];
-  current: number;
   onStep: (index: number) => void;
   onFile: (path: string) => void;
 };
 
 /** The steps, with the files of the current one */
-export function renderStepList(root: HTMLElement, { steps, current, onStep, onFile }: StepList) {
-  const items = steps.map((step, index) => {
-    const item = createElement("li");
+export function createStepList(root: HTMLElement, { steps, onStep, onFile }: StepList) {
+  const entries = steps.map((step, index) => {
     const isTotal = step.kind === "total";
-    const button = createButton(
-      "step",
-      [
-        createElement("span", "number", isTotal ? "Σ" : String(index + 1)),
-        createElement("span", "label", isTotal ? messages.total : step.title),
-        createCount(step.files),
-      ],
-      () => onStep(index),
+    const button = createElement("button", "step");
+    button.append(
+      createElement("span", "number", isTotal ? "Σ" : String(index + 1)),
+      createElement("span", "label", isTotal ? messages.total : step.title),
+      createStepCount(step.files, button),
     );
+    button.addEventListener("click", () => onStep(index));
+    const item = createElement("li");
     item.append(button);
-
-    if (index === current) {
-      button.setAttribute("aria-current", "step");
-      const files = createElement("ul", "files");
-      files.append(
-        ...step.files.map((file) => {
-          const name = createElement("span", "label", file.path.split("/").at(-1));
-          const fileButton = createButton("file", [name, createCount([file])], () => onFile(file.path));
-          fileButton.title = file.previousPath ? `${file.previousPath} → ${file.path}` : file.path;
-          const fileItem = createElement("li");
-          fileItem.append(fileButton);
-          return fileItem;
-        }),
-      );
-      item.append(files);
-    }
-    return item;
+    root.append(item);
+    return { step, item, button };
   });
-  root.replaceChildren(...items);
-  root.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" });
+  const files = createElement("ul", "files");
+
+  function createFile(file: FileChange) {
+    const button = createElement("button", file.category === "code" ? "file" : "file secondary");
+    button.title = file.previousPath ? `${file.previousPath} → ${file.path}` : file.path;
+    button.append(createElement("span", "label", file.path.split("/").at(-1)), createFileCount(file));
+    button.addEventListener("click", () => onFile(file.path));
+    const item = createElement("li");
+    item.append(button);
+    return item;
+  }
+
+  return {
+    update(current: number, isOpened: (id: string) => boolean) {
+      for (const [index, { step, button }] of entries.entries()) {
+        button.classList.toggle("opened", isOpened(step.id));
+        if (index === current) {
+          button.setAttribute("aria-current", "step");
+        } else {
+          button.removeAttribute("aria-current");
+        }
+      }
+      const { step, item, button } = entries[current]!;
+      files.replaceChildren(...step.files.map(createFile));
+      item.append(files);
+      button.scrollIntoView({ block: "nearest" });
+    },
+  };
 }

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { parseLog, parseNumstat, parseRaw, sortForReading, splitPatch } from "../src/parse.ts";
+import { parseLog, parseNumstat, parseRaw, splitPatch } from "../src/parse.ts";
 
 const A = "a".repeat(40);
 const B = "b".repeat(40);
@@ -54,17 +54,5 @@ test("parseLog keeps the paragraphs of the body, without the co-authors", () => 
   expect(parseLog(`${entry}\0${B}\x1fchore: other\x1f\0`)).toEqual([
     { sha: A, title: "fix: title", body: "First.\n\nSecond." },
     { sha: B, title: "chore: other", body: "" },
-  ]);
-});
-
-test("sortForReading puts the code before the tests, and the generated files last", () => {
-  const paths = ["pnpm-lock.yaml", "src/i18n/en.json", "src/b.test.ts", "src/b.ts", "src/a.ts"];
-
-  expect(sortForReading(paths.map((path) => ({ path }))).map(({ path }) => path)).toEqual([
-    "src/a.ts",
-    "src/b.ts",
-    "src/b.test.ts",
-    "pnpm-lock.yaml",
-    "src/i18n/en.json",
   ]);
 });

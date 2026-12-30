@@ -91,6 +91,16 @@ describe("readSteps", () => {
   });
 });
 
+test("a step keeps its id when it is committed again, and changes it with its content", async () => {
+  git("switch", "-q", "-c", "again", "main~1");
+  git("cherry-pick", "feature~2");
+  const { resolveRange, readSteps } = createGit(repo);
+  const [again] = await readSteps(await resolveRange("main~1", "again"), "all");
+
+  expect(steps.map(({ id }) => id)).toContain(again!.id);
+  expect(new Set(steps.map(({ id }) => id)).size).toBe(steps.length);
+});
+
 test("readBlobs gives the contents by blob id", async () => {
   const ids = getBlobIds(steps);
   const blobs = await createGit(repo).readBlobs(ids);

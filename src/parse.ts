@@ -69,19 +69,3 @@ export function parseLog(output: string): CommitInfo[] {
       return { sha: sha.trim(), title, body: body.replace(/^co-authored-by:.*$/gim, "").trim() };
     });
 }
-
-const TESTS = /(^|\/)(tests?|__tests__|spec|e2e)\/|[._-](test|spec)\.[^/]+$|(^|\/)test_[^/]+$/i;
-const GENERATED =
-  /(^|\/)(i18n|locales?|translations|__snapshots__)\/|\.(lock|snap|min\.js|map)$|(^|\/)(package-lock\.json|pnpm-lock\.yaml|go\.sum)$/i;
-
-function getReadingRank(path: string) {
-  if (GENERATED.test(path)) {
-    return 2;
-  }
-  return TESTS.test(path) ? 1 : 0;
-}
-
-/** The code first, then its tests, then the files that are skimmed: translations, locks, snapshots */
-export function sortForReading<File extends { path: string }>(files: File[]): File[] {
-  return files.toSorted((a, b) => getReadingRank(a.path) - getReadingRank(b.path) || a.path.localeCompare(b.path));
-}

@@ -11,11 +11,15 @@ The page shows the commits of `my-branch` since it left `main`, without the merg
 
 | Key       | Effect                                      |
 | --------- | ------------------------------------------- |
-| `j` / `k` | Next / previous commit                      |
+| `→` / `←` | Next / previous commit                      |
 | `s`       | Side by side, or one column                 |
 | `w`       | Ignore whitespace, for moved or nested code |
 
-Click a file to go to its diff, and a folded line to see the code around a change. The code comes first, then the tests, then what is skimmed: translations, lock files, snapshots.
+Click a file in the list to go to its diff, the header of a file to fold it, and a folded line to see the code around a change.
+
+The page puts forward the code that reaches the users of the product. Tests, translations, documentation, configuration and generated files come last in each step, greyed out and folded. The line counts of the steps leave them out: hover a count to see every category. `src/category.ts` holds the rules.
+
+The steps already opened are greyed out, and counted in the ring next to the title. The browser remembers them for each pull request, as long as their content stays the same.
 
 ## Options
 
@@ -46,13 +50,15 @@ Click a file to go to its diff, and a folded line to see the code around a chang
 
 Requires Node.js 24, which runs the TypeScript sources as they are: there is no build step.
 
-| File                      | Role                                                            |
-| ------------------------- | --------------------------------------------------------------- |
-| `src/git.ts`, `parse.ts`  | Read the commits, patches and files of the range                |
-| `src/types.ts`            | The data shared by the command line and the page                |
-| `src/bundle.ts`           | Bundles the page with the grammars of the changed files only    |
-| `src/viewer/main.ts`      | State and shortcuts of the page. A new action goes in `actions` |
-| `src/viewer/diff-view.ts` | The diff itself, drawn by [`@pierre/diffs`](https://diffs.com)  |
-| `src/viewer/step-list.ts` | The list of commits and files                                   |
+| File                         | Role                                                            |
+| ---------------------------- | --------------------------------------------------------------- |
+| `src/git.ts`, `parse.ts`     | Read the commits, patches and files of the range                |
+| `src/types.ts`               | The data shared by the command line and the page                |
+| `src/category.ts`            | Sorts the files into code, tests, translations…                 |
+| `src/bundle.ts`              | Bundles the page with the grammars of the changed files only    |
+| `src/viewer/main.ts`         | State and shortcuts of the page. A new action goes in `actions` |
+| `src/viewer/diff-view.ts`    | The diff itself, drawn by [`@pierre/diffs`](https://diffs.com)  |
+| `src/viewer/step-list.ts`    | The list of commits and files                                   |
+| `src/viewer/opened-steps.ts` | The steps already opened                                        |
 
 `pnpm check` runs the formatter, the linter, the types and the tests.

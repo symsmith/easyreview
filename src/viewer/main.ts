@@ -1,24 +1,24 @@
 import type { PageData } from "../types.ts";
 import { createDiffView } from "./diff-view.ts";
+import { getButton, getElement } from "./dom.ts";
 import { locale, messages } from "./messages.ts";
-import { renderStepList } from "./step-list.ts";
+import { createOpenedSteps } from "./opened-steps.ts";
+import { createStepList } from "./step-list.ts";
 
 import "./style.css";
 
 const SPLIT_KEY = "easyreview:split";
 const SPLIT_MIN_WIDTH = 1500;
 
-function getElement(id: string) {
-  return document.getElementById(id)!;
-}
-
-function getButton(id: string) {
-  return getElement(id) as HTMLButtonElement;
-}
-
 const data = JSON.parse(getElement("data").textContent) as PageData;
 const { steps, title, url } = data;
 const diffView = createDiffView(getElement("diff"), data);
+const openedSteps = createOpenedSteps(data);
+const stepList = createStepList(getElement("steps"), {
+  steps,
+  onStep: show,
+  onFile: (path) => diffView.openFile(path),
+});
 
 const settings = {
   split: (localStorage.getItem(SPLIT_KEY) ?? String(innerWidth >= SPLIT_MIN_WIDTH)) === "true",
@@ -34,12 +34,21 @@ function show(index: number) {
   current = index;
   history.replaceState(null, "", `#${index + 1}`);
   getElement("title").textContent = step.kind === "total" ? messages.total : step.title;
-  getElement("sha").textContent = step.sha;
   getElement("body").textContent = step.body;
   getButton("previous").disabled = index === 0;
   getButton("next").disabled = index === steps.length - 1;
-  renderStepList(getElement("steps"), { steps, current, onStep: show, onFile: (path) => diffView.scrollToFile(path) });
+  openedSteps.add(step.id);
+  stepList.update(index, openedSteps.has);
+  renderProgress();
   diffView.show(index, settings);
+}
+
+function renderProgress() {
+  const { opened, total } = openedSteps.getProgress();
+  const progress = getElement("progress");
+  progress.style.setProperty("--progress", String(opened / total));
+  progress.title = messages.progress(opened, total);
+  progress.ariaLabel = messages.progress(opened, total);
 }
 
 function renderSettings() {
@@ -61,15 +70,15 @@ function toggleWhitespace() {
 }
 
 const actions = [
-  { id: "previous", label: messages.previous, key: "k", run: () => show(current - 1) },
-  { id: "next", label: messages.next, key: "j", run: () => show(current + 1) },
-  { id: "split", label: messages.split, key: "s", run: toggleSplit },
-  { id: "whitespace", label: messages.whitespace, key: "w", run: toggleWhitespace },
+  { id: "previous", label: messages.previous, key: "ArrowLeft", hint: "←", run: () => show(current - 1) },
+  { id: "next", label: messages.next, key: "ArrowRight", hint: "→", run: () => show(current + 1) },
+  { id: "split", label: messages.split, key: "s", hint: "s", run: toggleSplit },
+  { id: "whitespace", label: messages.whitespace, key: "w", hint: "w", run: toggleWhitespace },
 ];
 
-for (const { id, label, key, run } of actions) {
+for (const { id, label, hint, run } of actions) {
   const shortcut = document.createElement("kbd");
-  shortcut.textContent = key;
+  shortcut.textContent = hint;
   getButton(id).append(label, " ", shortcut);
   getButton(id).addEventListener("click", run);
 }

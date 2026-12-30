@@ -1,3 +1,5 @@
+import type { Category } from "./category.ts";
+
 /** The data that the command line writes in the page, and that the viewer reads. */
 export type PageData = {
   title: string;
@@ -12,8 +14,8 @@ export type PageData = {
 /** One entry of the list: a commit, or the whole range */
 export type Step = {
   kind: "commit" | "total";
-  /** Abbreviated commit id, empty for the whole range */
-  sha: string;
+  /** Stays the same as long as the title and the changes do, even in another commit */
+  id: string;
   title: string;
   body: string;
   files: FileChange[];
@@ -22,6 +24,7 @@ export type Step = {
 export type FileChange = {
   path: string;
   previousPath?: string;
+  category: Category;
   added: number;
   removed: number;
   binary: boolean;

@@ -4,6 +4,7 @@
   --side: light-dark(#f6f8fa, #151b23);
   --border: light-dark(#d8dee4, #2f353d);
   --text: light-dark(#1f2328, #e6edf3);
+  --faint: light-dark(#8c959f, #6e7681);
   --muted: light-dark(#59636e, #9198a1);
   --selected: light-dark(#dfeaf7, #1f3147);
   --focus: light-dark(#0969da, #4493f8);
@@ -45,16 +46,39 @@ a:focus-visible {
 
 aside {
   overflow: auto;
-  padding: 10px 8px;
+  padding: 0 8px 10px;
   border-right: 1px solid var(--border);
   background: var(--side);
 }
 
+.change {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 -8px 6px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--side);
+}
+
 #link {
-  display: block;
-  padding: 2px 8px 10px;
-  color: var(--muted);
+  flex: 1;
+  min-width: 0;
+  color: inherit;
+  font-weight: 600;
   overflow-wrap: anywhere;
+}
+
+#progress {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: conic-gradient(var(--added) calc(var(--progress) * 1turn), var(--border) 0);
+  mask: radial-gradient(closest-side, transparent 62%, #000 66%);
 }
 
 ol,
@@ -82,6 +106,16 @@ ul {
 
 .step[aria-current] {
   font-weight: 600;
+}
+
+.step.opened:not([aria-current]) {
+  color: var(--faint);
+}
+
+.step.opened:not([aria-current]) :is(.number, .added, .removed),
+.file.secondary,
+.file.secondary :is(.added, .removed) {
+  color: var(--faint);
 }
 
 .files {
@@ -165,8 +199,7 @@ h1 {
   font-size: 15px;
 }
 
-kbd,
-#sha {
+kbd {
   color: var(--muted);
   font: 11px var(--mono);
 }
@@ -180,6 +213,52 @@ kbd,
 
 #body:empty {
   display: none;
+}
+
+.fold {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+}
+
+.fold::before {
+  display: block;
+  width: 7px;
+  height: 7px;
+  margin: 3px auto;
+  border: solid var(--muted);
+  border-width: 0 1.5px 1.5px 0;
+  content: "";
+  transform: rotate(45deg);
+}
+
+.fold[aria-expanded="false"]::before {
+  margin: 5px 4px;
+  transform: rotate(-45deg);
+}
+
+#tooltip {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--background);
+  color: var(--text);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 15%);
+  font-size: 12px;
+  pointer-events: none;
+}
+
+#tooltip td + td {
+  padding-left: 16px;
+  text-align: right;
+}
+
+#tooltip .total td {
+  padding-top: 4px;
+  font-weight: 600;
 }
 
 #diff {

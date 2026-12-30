@@ -1,16 +1,9 @@
 import { execFile, spawn } from "node:child_process";
+import { createHash } from "node:crypto";
 import { promisify } from "node:util";
 
-import {
-  getPatchHeader,
-  LOG_FORMAT,
-  parseLog,
-  parseNumstat,
-  parseRaw,
-  type RawChange,
-  sortForReading,
-  splitPatch,
-} from "./parse.ts";
+import { getCategory, sortForReading } from "./category.ts";
+import { getPatchHeader, LOG_FORMAT, parseLog, parseNumstat, parseRaw, type RawChange, splitPatch } from "./parse.ts";
 import type { FileChange, Step } from "./types.ts";
 
 const run = promisify(execFile);
@@ -74,6 +67,7 @@ export function createGit(repo: string) {
       return {
         path: change.path,
         previousPath: change.previousPath,
+        category: getCategory(change.path),
         added,
         removed,
         binary,
@@ -100,12 +94,14 @@ export function createGit(repo: string) {
     for (const { sha, title, body } of parseLog(log)) {
       // One commit at a time: each one already runs several git processes
       // oxlint-disable-next-line no-await-in-loop
-      steps.push({ kind: "commit", sha: sha.slice(0, 9), title, body, files: await readFiles(`${sha}^`, sha) });
+      const files = await readFiles(`${sha}^`, sha);
+      steps.push({ kind: "commit", id: getStepId(title, files), title, body, files });
     }
     if (steps.length === 0) {
       throw new Error("No commit in this range");
     }
-    return [...steps, { kind: "total", sha: "", title: totalTitle, body: "", files: await readFiles(base, head) }];
+    const files = await readFiles(base, head);
+    return [...steps, { kind: "total", id: getStepId(totalTitle, files), title: totalTitle, body: "", files }];
   }
 
   /** Leaves out the blobs that are too large */
@@ -127,6 +123,14 @@ export function createGit(repo: string) {
   }
 
   return { git, resolveRange, readSteps, readBlobs };
+}
+
+function getStepId(title: string, files: FileChange[]) {
+  const hash = createHash("sha256").update(title);
+  for (const { path, patch } of files) {
+    hash.update(path).update(patch);
+  }
+  return hash.digest("hex").slice(0, 16);
 }
 
 function parseBatch(output: Buffer) {
