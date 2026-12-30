@@ -6,24 +6,22 @@
     <!--head-->
   </head>
   <body>
+    <header id="topbar">
+      <a id="link" target="_blank" rel="noopener"></a>
+      <button id="previous"></button>
+      <button id="next"></button>
+      <button id="split"></button>
+      <button id="whitespace"></button>
+      <span id="progress" role="img"></span>
+    </header>
     <aside>
-      <div class="change">
-        <a id="link" target="_blank" rel="noopener"></a>
-        <span id="progress" role="img"></span>
-      </div>
       <ol id="steps"></ol>
     </aside>
     <main>
-      <header>
-        <div class="bar">
-          <h1 id="title"></h1>
-          <button id="previous"></button>
-          <button id="next"></button>
-          <button id="split"></button>
-          <button id="whitespace"></button>
-        </div>
+      <div id="step">
+        <h1 id="title"></h1>
         <p id="body"></p>
-      </header>
+      </div>
       <div id="diff"></div>
     </main>
     <!--scripts-->

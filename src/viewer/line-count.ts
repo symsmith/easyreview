@@ -2,7 +2,7 @@ import { type CATEGORIES, countByCategory, countLines, type LineCount } from "..
 import type { FileChange } from "../types.ts";
 import { createElement } from "./dom.ts";
 import { messages } from "./messages.ts";
-import { hideTooltip, showTooltip } from "./tooltip.ts";
+import { addTooltip } from "./tooltip.ts";
 
 function createNumbers({ added, removed }: LineCount) {
   const numbers = createElement("span", "count");
@@ -32,10 +32,6 @@ function createDetails(files: FileChange[]) {
 /** The lines of code of a step. The other lines are in the tooltip, also shown when `owner` has the keyboard focus */
 export function createStepCount(files: FileChange[], owner: HTMLElement) {
   const count = createNumbers(countLines(files.filter(({ category }) => category === "code")));
-  const show = () => showTooltip(count, createDetails(files));
-  count.addEventListener("pointerenter", show);
-  count.addEventListener("pointerleave", hideTooltip);
-  owner.addEventListener("focus", () => owner.matches(":focus-visible") && show());
-  owner.addEventListener("blur", hideTooltip);
+  addTooltip(count, () => createDetails(files), owner);
   return count;
 }

@@ -5,6 +5,7 @@ import { createStepCount } from "./line-count.ts";
 import { locale, messages } from "./messages.ts";
 import { createOpenedSteps } from "./opened-steps.ts";
 import { createStepList } from "./step-list.ts";
+import { addTooltip } from "./tooltip.ts";
 
 import "./style.css";
 
@@ -46,9 +47,7 @@ function show(index: number) {
 
 function renderProgress() {
   const { opened, total } = openedSteps.getProgress();
-  const progress = getElement("progress");
   progress.style.setProperty("--progress", String(opened / total));
-  progress.title = messages.progress(opened, total);
   progress.ariaLabel = messages.progress(opened, total);
 }
 
@@ -96,7 +95,9 @@ document.documentElement.lang = locale;
 const link = getElement("link");
 link.textContent = title;
 link.title = title;
-link.after(createStepCount(steps.at(-1)!.files, link));
+const progress = getElement("progress");
+progress.before(createStepCount(steps.at(-1)!.files, link));
+addTooltip(progress, () => new Text(progress.ariaLabel ?? ""));
 if (url) {
   link.setAttribute("href", url);
 }

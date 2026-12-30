@@ -9,7 +9,7 @@ tooltip.popover = "manual";
 document.body.append(tooltip);
 
 /** Below the target, or above it when there is no room */
-export function showTooltip(target: Element, content: Node) {
+function showTooltip(target: Element, content: Node) {
   tooltip.replaceChildren(content);
   tooltip.showPopover();
   const { left, top, bottom } = target.getBoundingClientRect();
@@ -19,6 +19,15 @@ export function showTooltip(target: Element, content: Node) {
   tooltip.style.top = `${fitsBelow ? bottom + GAP : top - GAP - offsetHeight}px`;
 }
 
-export function hideTooltip() {
+function hideTooltip() {
   tooltip.hidePopover();
+}
+
+/** Shown on hover, and when `owner` has the keyboard focus */
+export function addTooltip(target: Element, createContent: () => Node, owner?: HTMLElement) {
+  const show = () => showTooltip(target, createContent());
+  target.addEventListener("pointerenter", show);
+  target.addEventListener("pointerleave", hideTooltip);
+  owner?.addEventListener("focus", () => owner.matches(":focus-visible") && show());
+  owner?.addEventListener("blur", hideTooltip);
 }
