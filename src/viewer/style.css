@@ -202,7 +202,6 @@ kbd {
 }
 
 #body {
-  max-width: 90ch;
   margin: 6px 0 0;
   color: var(--muted);
   white-space: pre-line;

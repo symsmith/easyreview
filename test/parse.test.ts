@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { parseLog, parseNumstat, parseRaw, splitPatch } from "../src/parse.ts";
+import { parseLog, parseNumstat, parseRaw, splitPatch, unwrap } from "../src/parse.ts";
 
 const A = "a".repeat(40);
 const B = "b".repeat(40);
@@ -55,4 +55,26 @@ test("parseLog keeps the paragraphs of the body, without the co-authors", () => 
     { sha: A, title: "fix: title", body: "First.\n\nSecond." },
     { sha: B, title: "chore: other", body: "" },
   ]);
+});
+
+describe("unwrap", () => {
+  test("joins the lines cut at the width of a commit message", () => {
+    const text = "The event shared the effect that boots Intercom, which runs again each\ntime the slice changes.";
+
+    expect(unwrap(text)).toBe(text.replace("\n", " "));
+  });
+
+  test("joins the end of a list item, and keeps the items apart", () => {
+    const item = "- a first item that is long enough to be cut before the end of";
+
+    expect(unwrap(`${item}\n  its line\n- second`)).toBe(`${item} its line\n- second`);
+  });
+
+  test.each([
+    ["short lines", "One.\nTwo."],
+    ["paragraphs", `${"word ".repeat(15).trim()}\n\nNext.`],
+    ["indented code", `${"word ".repeat(15).trim()}\n    const a = 1;\n    const b = 2;`],
+  ])("keeps %s", (_, text) => {
+    expect(unwrap(text)).toBe(text);
+  });
 });

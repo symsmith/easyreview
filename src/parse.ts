@@ -55,6 +55,24 @@ export function getPatchHeader(patch: string): string {
   return patch.slice(0, patch.indexOf("\n"));
 }
 
+const MIN_WRAP_WIDTH = 60;
+const STARTS_A_LINE = /^(\s{4,}|\t|\s*([-*+]|\d+[.)])\s|[>|#]|```)/;
+
+/** Joins the lines that were only cut to fit the usual width of a commit message, so that the page wraps them */
+export function unwrap(text: string): string {
+  let previous = "";
+  return text.split("\n").reduce((joined, line, index) => {
+    const [firstWord = ""] = line.trim().split(" ");
+    const wasCut =
+      firstWord !== "" &&
+      previous.length + 1 + firstWord.length > MIN_WRAP_WIDTH &&
+      !STARTS_A_LINE.test(line) &&
+      !/^(\s{4,}|\t|[|#])/.test(previous);
+    previous = line;
+    return index === 0 ? line : wasCut ? `${joined} ${line.trim()}` : `${joined}\n${line}`;
+  }, "");
+}
+
 export type CommitInfo = { sha: string; title: string; body: string };
 
 export const LOG_FORMAT = "%H%x1f%s%x1f%b";
@@ -66,6 +84,6 @@ export function parseLog(output: string): CommitInfo[] {
     .filter(Boolean)
     .map((entry) => {
       const [sha = "", title = "", body = ""] = entry.split("\x1f");
-      return { sha: sha.trim(), title, body: body.replace(/^co-authored-by:.*$/gim, "").trim() };
+      return { sha: sha.trim(), title, body: unwrap(body.replace(/^co-authored-by:.*$/gim, "").trim()) };
     });
 }
