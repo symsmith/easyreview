@@ -6,7 +6,7 @@ const en = {
   total: "All changes",
   binary: "binary",
   toggleFile: "Fold or unfold the file",
-  progress: (opened: number, total: number) => `${opened} of ${total} steps opened`,
+  progress: (opened: number, total: number) => `${opened} of ${total} steps read`,
   categories: {
     code: "Code",
     tests: "Tests",
@@ -27,7 +27,7 @@ const fr: typeof en = {
   total: "Diff complet",
   binary: "binaire",
   toggleFile: "Replier ou déplier le fichier",
-  progress: (opened, total) => `${opened} ${opened > 1 ? "étapes ouvertes" : "étape ouverte"} sur ${total}`,
+  progress: (opened, total) => `${opened} ${opened > 1 ? "étapes lues" : "étape lue"} sur ${total}`,
   categories: {
     code: "Code",
     tests: "Tests",

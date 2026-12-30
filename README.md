@@ -19,7 +19,7 @@ Click a file in the list to go to its diff, the header of a file to fold it, and
 
 The page puts forward the code that reaches the users of the product. Tests, translations, documentation, configuration and generated files come last in each step, greyed out and folded. The line counts of the steps leave them out: hover a count to see every category. `src/category.ts` holds the rules.
 
-The steps already opened are greyed out, and counted in the ring next to the title. The browser remembers them for each pull request, as long as their content stays the same.
+A step counts as read once it is opened. The steps already read are greyed out, and counted in the ring next to the title. The browser remembers them for each pull request, as long as their content stays the same.
 
 ## Options
 
