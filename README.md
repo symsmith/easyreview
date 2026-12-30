@@ -2,6 +2,10 @@
 
 Reads a branch commit by commit, in one self-contained HTML page: the list of commits, their messages and their diffs. Made for reviewing a pull request that is cut in small steps.
 
+![The fourth of six steps: the list of steps on the left, the message and the diff of the current one on the right](docs/screenshot.png)
+
+_[Allow `upsertQueryData` to accept a promise](https://github.com/reduxjs/redux-toolkit/pull/5680), a pull request of Redux Toolkit (MIT)._
+
 ```bash
 pnpm install
 node src/cli.ts main my-branch --repo ~/code/my-project --open
