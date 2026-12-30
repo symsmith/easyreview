@@ -5,7 +5,7 @@ import { renderStepList } from "./step-list.ts";
 
 import "./style.css";
 
-const SPLIT_KEY = "commit-viewer:split";
+const SPLIT_KEY = "easyreview:split";
 const SPLIT_MIN_WIDTH = 1500;
 
 function getElement(id: string) {

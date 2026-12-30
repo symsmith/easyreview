@@ -6,7 +6,7 @@ import type { Config } from "./types.ts";
 
 export const CONFIG_PATH = path.join(
   process.env.XDG_CONFIG_HOME || path.join(homedir(), ".config"),
-  "commit-viewer",
+  "easyreview",
   "config.json",
 );
 

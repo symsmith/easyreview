@@ -1,5 +1,5 @@
 {
-  "name": "commit-viewer",
+  "name": "easyreview",
   "version": "0.1.0",
   "private": true,
   "description": "Read a branch commit by commit, in one self-contained HTML page",

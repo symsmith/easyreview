@@ -1,4 +1,4 @@
-# Commit viewer
+# easyreview
 
 Reads a branch commit by commit, in one self-contained HTML page: the list of commits, their messages and their diffs. Made for reviewing a pull request that is cut in small steps.
 
@@ -31,7 +31,7 @@ Click a file to go to its diff, and a folded line to see the code around a chang
 
 ## Font
 
-`~/.config/commit-viewer/config.json`, every field is optional:
+`~/.config/easyreview/config.json`, every field is optional:
 
 ```json
 {

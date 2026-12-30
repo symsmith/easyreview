@@ -11,7 +11,7 @@ import { createGit, getBlobIds } from "./git.ts";
 import { renderPage } from "./page.ts";
 import { servePage } from "./serve.ts";
 
-const HELP = `Usage: commit-viewer <base> [head] [options]
+const HELP = `Usage: easyreview <base> [head] [options]
 
 Writes one HTML page that shows the commits of head (default: HEAD) since it left base, one by one.
 
@@ -63,7 +63,7 @@ async function main() {
   ]);
   const html = await renderPage({ ...viewer, data: { title, url: values.url, steps, blobs, config } });
 
-  const out = path.resolve(values.out ?? path.join(tmpdir(), "commit-viewer", `${range.head.slice(0, 9)}.html`));
+  const out = path.resolve(values.out ?? path.join(tmpdir(), "easyreview", `${range.head.slice(0, 9)}.html`));
   await mkdir(path.dirname(out), { recursive: true, mode: 0o700 });
   await writeFile(out, html, { mode: 0o600 });
   const count = steps.length - 1;

@@ -36,7 +36,7 @@ function commit(message: string) {
 const LINES = Array.from({ length: 30 }, (_, index) => `line ${index}\n`).join("");
 
 beforeAll(async () => {
-  repo = mkdtempSync(path.join(tmpdir(), "commit-viewer-test-"));
+  repo = mkdtempSync(path.join(tmpdir(), "easyreview-test-"));
   git("init", "-q", "-b", "main");
   // Settings of a user that change the shape of a patch
   git("config", "diff.noprefix", "true");
