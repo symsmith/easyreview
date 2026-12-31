@@ -101,6 +101,18 @@ test("a step keeps its id when it is committed again, and changes it with its co
   expect(new Set(steps.map(({ id }) => id)).size).toBe(steps.length);
 });
 
+test("a step keeps its id when the lines around its changes move or change", async () => {
+  git("switch", "-q", "-c", "rebased", "main~1");
+  write("code.txt", `first\n${LINES.replace("line 5\n", "line five\n")}`);
+  commit("chore: change the base");
+  write("code.txt", `first\n${LINES.replace("line 5\n", "line five\n").replace("line 3\n", "  line 3\n")}`);
+  commit("style: indent");
+  const { resolveRange, readSteps } = createGit(repo);
+  const [rebased] = await readSteps(await resolveRange("rebased~1", "rebased"), "all");
+
+  expect(rebased!.id).toBe(steps.find(({ title }) => title === "style: indent")!.id);
+});
+
 test("readBlobs gives the contents by blob id", async () => {
   const ids = getBlobIds(steps);
   const blobs = await createGit(repo).readBlobs(ids);

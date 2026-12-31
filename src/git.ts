@@ -125,10 +125,21 @@ export function createGit(repo: string) {
   return { git, resolveRange, readSteps, readBlobs };
 }
 
-function getStepId(title: string, files: FileChange[]) {
+/** Without the line numbers, the context and the blob ids, which change when the branch is rebased */
+function getChangedLines(patch: string) {
+  const [header = "", ...hunks] = patch.split(/^@@ .*$/m);
+  return hunks.length === 0
+    ? header
+    : hunks
+        .join("\n")
+        .match(/^[-+].*$/gm)!
+        .join("\n");
+}
+
+export function getStepId(title: string, files: FileChange[]) {
   const hash = createHash("sha256").update(title);
   for (const { path, patch } of files) {
-    hash.update(path).update(patch);
+    hash.update(path).update(getChangedLines(patch));
   }
   return hash.digest("hex").slice(0, 16);
 }
